@@ -5,6 +5,7 @@
 import { cpSync, mkdirSync, writeFileSync, chmodSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR || join(root, "output");
@@ -32,26 +33,13 @@ try {
   // contents already readable
 }
 
-const dossier = {
-  title: "STORM VIPER — Dawn Breaker",
-  slug: "best-flight-game-20261220-1200",
-  genre: "flight",
-  summary:
-    "Pilot the giant crimson Storm Viper through a cinematic storm dawn: " +
-    "thread twelve glowing golden rings past a sky-whale silhouette, " +
-    "barrel-roll through lightning gusts, boost the afterburners, and " +
-    "break the dawn before your hull gives out.",
-  controls:
-    "WASD / arrow keys / mouse steer, Shift boosts, Space barrel-rolls, " +
-    "P pauses, M mutes.",
-  entry: "game/index.html",
-  screenshots: [
-    "screenshots/1-cover.jpg",
-    "screenshots/2-play.jpg",
-    "screenshots/3-storm.jpg",
-    "screenshots/4-victory.jpg",
-  ],
-  generatedAt: new Date().toISOString(),
-};
-writeFileSync(join(out, "dossier.json"), JSON.stringify(dossier, null, 2) + "\n");
+writeFileSync(
+  join(out, "dossier.json"),
+  buildDossier(out, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    game_max_files: 993,
+    game_max_bytes: 50331648,
+  }),
+);
 console.log("STORM VIPER dossier written to " + join(out, "dossier.json"));
